@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, sans-serif; background: #fff; color: #111; padding: 16px; font-size: 14px; }
+h2 { font-size: 15px; font-weight: 600; margin: 20px 0 12px; color: #111; }
+.subtitle { font-size: 12px; color: #888; margin-bottom: 20px; }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+.card { background: #f5f5f3; border-radius: 8px; padding: 12px; }
+.card-label { font-size: 11px; color: #888; margin-bottom: 3px; }
+.card-value { font-size: 19px; font-weight: 600; }
+.card-sub { font-size: 11px; color: #aaa; margin-top: 2px; }
+.chart-wrap { position: relative; width: 100%; margin-bottom: 20px; }
+.section-title { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; font-size: 11px; color: #555; align-items: center; }
+.dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 3px; vertical-align: middle; }
+.zone-blocks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+.zone { border-radius: 8px; border: 0.5px solid #e0e0e0; padding: 12px 10px; }
+.zone-km { font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+.zone-time { font-size: 17px; font-weight: 600; margin-bottom: 2px; }
+.zone-pace { font-size: 11px; color: #888; margin-bottom: 6px; }
+.zone-tip { font-size: 11px; color: #666; line-height: 1.5; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { font-weight: 500; color: #999; font-size: 11px; text-align: left; padding: 5px 7px; border-bottom: 1px solid #eee; }
+td { padding: 5px 7px; border-bottom: 0.5px solid #f2f2f2; vertical-align: middle; }
+.pace-bar { height: 6px; border-radius: 3px; display: inline-block; }
+.tip-box { background: #f9f8f5; border-left: 3px solid #534AB7; border-radius: 4px; padding: 12px 14px; margin-bottom: 10px; font-size: 13px; line-height: 1.6; }
+.tip-title { font-weight: 600; font-size: 12px; color: #534AB7; margin-bottom: 4px; }
+.hr-zones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
+.hr-zone { border-radius: 6px; padding: 10px; text-align: center; }
+.hr-zone-label { font-size: 10px; font-weight: 600; margin-bottom: 2px; }
+.hr-zone-range { font-size: 13px; font-weight: 600; }
+.hr-zone-desc { font-size: 10px; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div style="font-size:17px; font-weight:700; margin-bottom:4px;">🏃 Almaty Half Marathon</div>
+<div class="subtitle">19 апреля · План тренера · Цель: ~1:26:30–1:28:00</div>
+
+<div class="cards">
+  <div class="card"><div class="card-label">Цель</div><div class="card-value" style="color:#1D9E75;">1:26:35</div><div class="card-sub">по плану тренера</div></div>
+  <div class="card"><div class="card-label">Ср. темп</div><div class="card-value">4:07 /км</div><div class="card-sub">с учётом рельефа</div></div>
+  <div class="card"><div class="card-label">Нетто рельеф</div><div class="card-value" style="color:#1D9E75;">−165 м</div><div class="card-sub">быстрая трасса</div></div>
+  <div class="card"><div class="card-label">Подъём</div><div class="card-value" style="color:#D85A30;">км 7–10</div><div class="card-sub">+82 м единственный</div></div>
+</div>
+
+<div class="section-title">Профиль трассы (реальная высота)</div>
+<div class="chart-wrap" style="height:110px;"><canvas id="elevChart"></canvas></div>
+
+<div class="section-title">План темпа по км</div>
+<div class="legend">
+  <span><span class="dot" style="background:#378ADD;"></span>Спуск — несёт</span>
+  <span><span class="dot" style="background:#1D9E75;"></span>Рабочий темп</span>
+  <span><span class="dot" style="background:#D85A30;"></span>Подъём</span>
+  <span><span class="dot" style="background:#BA7517;"></span>Умеренно</span>
+  <span><span class="dot" style="background:#534AB7;"></span>Характер!</span>
+</div>
+<div class="chart-wrap" style="height:220px;"><canvas id="paceChart"></canvas></div>
+
+<div class="section-title">Целевой пульс по зонам гонки</div>
+<div class="chart-wrap" style="height:180px;"><canvas id="hrChart"></canvas></div>
+
+<div class="hr-zones" style="margin-top:10px;">
+  <div class="hr-zone" style="background:#E1F5EE;">
+    <div class="hr-zone-label" style="color:#0F6E56;">Старт км 1–4</div>
+    <div class="hr-zone-range" style="color:#0F6E56;">155–165</div>
+    <div class="hr-zone-desc" style="color:#085041;">Сдерживай! Спуск несёт</div>
+  </div>
+  <div class="hr-zone" style="background:#FCEBEB;">
+    <div class="hr-zone-label" style="color:#A32D2D;">Горка км 7–10</div>
+    <div class="hr-zone-range" style="color:#A32D2D;">≤177</div>
+    <div class="hr-zone-desc" style="color:#791F1F;">Не выше! Темп вторичен</div>
+  </div>
+  <div class="hr-zone" style="background:#E6F1FB;">
+    <div class="hr-zone-label" style="color:#185FA5;">Спуск км 11–17</div>
+    <div class="hr-zone-range" style="color:#185FA5;">168–175</div>
+    <div class="hr-zone-desc" style="color:#0C447C;">Рабочий режим, лети</div>
+  </div>
+  <div class="hr-zone" style="background:#EAF3DE;">
+    <div class="hr-zone-label" style="color:#3B6D11;">Финиш км 18–21</div>
+    <div class="hr-zone-range" style="color:#3B6D11;">175–185+</div>
+    <div class="hr-zone-desc" style="color:#27500A;">Всё что осталось</div>
+  </div>
+</div>
+
+<h2>Зоны гонки</h2>
+<div class="zone-blocks">
+  <div class="zone" style="border-color:#378ADD33;">
+    <div class="zone-km" style="color:#378ADD;">КМ 1–6 · Спуск</div>
+    <div class="zone-time">23:20</div>
+    <div class="zone-pace">3:55 /км</div>
+    <div class="zone-tip">Тебя несёт вниз −86м. Не радуйся темпу, придерживай квадры. Пульс 155–165.</div>
+  </div>
+  <div class="zone" style="border-color:#D85A3033;">
+    <div class="zone-km" style="color:#D85A30;">КМ 7–10 · Подъём</div>
+    <div class="zone-time">17:45</div>
+    <div class="zone-pace">4:25–4:45 /км</div>
+    <div class="zone-tip">Единственная горка +82м. Смотри только на пульс ≤177. Темп упадёт — это нормально.</div>
+  </div>
+  <div class="zone" style="border-color:#1D9E7533;">
+    <div class="zone-km" style="color:#1D9E75;">КМ 11–17 · Спуск</div>
+    <div class="zone-time">28:05</div>
+    <div class="zone-pace">4:00–4:05 /км</div>
+    <div class="zone-tip">Самая длинная "награда" −150м. Здесь отыгрываешь время. Пульс 168–175, ритм ровный.</div>
+  </div>
+  <div class="zone" style="border-color:#534AB733;">
+    <div class="zone-km" style="color:#534AB7;">КМ 18–21 · Финиш</div>
+    <div class="zone-time">16:30</div>
+    <div class="zone-pace">4:00–4:15 /км</div>
+    <div class="zone-tip">Почти плоско. Км 21 — "характер". Всё что осталось в ногах и голове — сюда.</div>
+  </div>
+</div>
+
+<h2>Детальный план по километрам</h2>
+<table>
+  <thead>
+    <tr>
+      <th>КМ</th>
+      <th>Elev</th>
+      <th>Темп</th>
+      <th>Пульс</th>
+      <th>Ориентир</th>
+    </tr>
+  </thead>
+  <tbody id="tableBody"></tbody>
+</table>
+
+<h2>Ключевые советы</h2>
+
+<div class="tip-box">
+  <div class="tip-title">⚠️ Км 1–4: главная ловушка гонки</div>
+  Темп 3:55 на спуске будет казаться лёгким — пульс низкий, ноги летят. Соблазн разогнаться огромный. Не делай этого. −86м за 4 км = огромная нагрузка на квадрицепсы. Если сожжёшь их здесь, к км 15 они "встанут". Активно тормози бёдрами, короткий шаг.
+</div>
+
+<div class="tip-box">
+  <div class="tip-title">🔥 Км 7–10: смотри только на пульс</div>
+  Темп упадёт до 4:45 — по плану тренера, всё верно. Единственный KPI: пульс не выше 177. Если выше — сразу сбавляй темп, неважно какой. Горка закончится, темп вернётся.
+</div>
+
+<div class="tip-box">
+  <div class="tip-title">💪 Км 12–17: здесь делается гонка</div>
+  Длинный спуск −150м. Если правильно пробежал первые 10 км — ноги свежие, темп 4:00 даётся легко. Не расслабляйся пассивно на спуске, держи каденс высокий (180+ шагов/мин).
+</div>
+
+<div class="tip-box">
+  <div class="tip-title">🏁 Км 21: "Характер"</div>
+  Тренер написал "характер" — значит всё, что было до этого, только подготовка к этому моменту. Пульс 182–185+, ничего не экономишь. По данным твоей вчерашней тренировки финишный кик у тебя есть (3:58 на км 21 при уже уставших ногах).
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function toSec(s){const[m,sec]=s.split(':').map(Number);return m*60+sec;}
+function secToMin(s){const m=Math.floor(s/60),sec=s%60;return m+':'+String(sec).padStart(2,'0');}
+
+const kmData = [
+  {km:1,  pace:'3:55', elev:-9,  hr:158, hrNote:'Сдерживай'},
+  {km:2,  pace:'3:55', elev:-20, hr:162, hrNote:'Держи темп'},
+  {km:3,  pace:'3:55', elev:-35, hr:163, hrNote:'Береги квадры'},
+  {km:4,  pace:'3:55', elev:-22, hr:164, hrNote:'Спуск кончается'},
+  {km:5,  pace:'4:10', elev:2,   hr:168, hrNote:'Плоско'},
+  {km:6,  pace:'4:00', elev:-5,  hr:170, hrNote:'Плоско'},
+  {km:7,  pace:'4:45', elev:18,  hr:173, hrNote:'Начало горки'},
+  {km:8,  pace:'4:45', elev:30,  hr:176, hrNote:'Пульс ≤177!'},
+  {km:9,  pace:'4:30', elev:21,  hr:176, hrNote:'Пульс ≤177!'},
+  {km:10, pace:'4:25', elev:13,  hr:175, hrNote:'Горка кончается'},
+  {km:11, pace:'4:05', elev:-9,  hr:172, hrNote:'Выдохни'},
+  {km:12, pace:'4:00', elev:-33, hr:171, hrNote:'Полетел вниз'},
+  {km:13, pace:'4:00', elev:-35, hr:170, hrNote:'Крутой спуск'},
+  {km:14, pace:'4:00', elev:-33, hr:171, hrNote:'Держи ритм'},
+  {km:15, pace:'4:00', elev:-20, hr:172, hrNote:'Спуск'},
+  {km:16, pace:'4:00', elev:-17, hr:173, hrNote:'Спуск'},
+  {km:17, pace:'4:00', elev:-17, hr:173, hrNote:'Спуск'},
+  {km:18, pace:'4:15', elev:-4,  hr:174, hrNote:'Выравнивается'},
+  {km:19, pace:'4:15', elev:0,   hr:175, hrNote:'Плоско'},
+  {km:20, pace:'4:00', elev:3,   hr:178, hrNote:'Финишный разгон'},
+  {km:21, pace:'3:58', elev:3,   hr:183, hrNote:'ХАРАКТЕР!'},
+];
+
+const labels = kmData.map(d=>d.km);
+const pacesSec = kmData.map(d=>toSec(d.pace));
+const hrs = kmData.map(d=>d.hr);
+
+const paceColors = kmData.map(d=>{
+  if(d.km===21) return '#534AB7';
+  if(d.elev>=15) return '#D85A30';
+  if(d.elev<=-15) return '#378ADD';
+  if(toSec(d.pace)>=255) return '#BA7517';
+  return '#1D9E75';
+});
+
+const gridColor='rgba(0,0,0,0.06)';
+const textColor='#999';
+
+// Elevation chart
+let cum=0;
+const cumElev=kmData.map(d=>{cum+=d.elev;return cum;});
+new Chart(document.getElementById('elevChart'),{
+  type:'line',
+  data:{labels,datasets:[{data:cumElev,borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.1)',fill:true,tension:0.4,pointRadius:0}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>(ctx.raw>0?'+':'')+ctx.raw+' м'}}},
+    scales:{
+      x:{ticks:{color:textColor,font:{size:11}},grid:{color:gridColor}},
+      y:{ticks:{color:textColor,font:{size:10},callback:v=>v+'м'},grid:{color:gridColor}}
+    }
+  }
+});
+
+// Pace chart
+new Chart(document.getElementById('paceChart'),{
+  type:'bar',
+  data:{labels,datasets:[{data:pacesSec,backgroundColor:paceColors,borderRadius:4}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>secToMin(ctx.raw)+' /км'}}},
+    scales:{
+      x:{ticks:{color:textColor,font:{size:11}},grid:{color:gridColor}},
+      y:{min:225,max:300,ticks:{color:textColor,font:{size:11},callback:v=>secToMin(v)},grid:{color:gridColor}}
+    }
+  }
+});
+
+// HR chart
+new Chart(document.getElementById('hrChart'),{
+  type:'line',
+  data:{labels,datasets:[
+    {data:hrs,borderColor:'#D85A30',backgroundColor:'rgba(216,90,48,0.08)',fill:true,tension:0.35,pointRadius:4,pointBackgroundColor:paceColors,pointBorderColor:'#fff',pointBorderWidth:1.5},
+    {data:kmData.map(()=>177),type:'line',borderColor:'#D85A3066',borderWidth:1,borderDash:[4,3],pointRadius:0,fill:false,label:'Лимит 177'}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.datasetIndex===0?ctx.raw+' уд/мин':'Лимит: '+ctx.raw}}},
+    scales:{
+      x:{ticks:{color:textColor,font:{size:11}},grid:{color:gridColor}},
+      y:{min:148,max:190,ticks:{color:textColor,font:{size:11}},grid:{color:gridColor}}
+    }
+  }
+});
+
+// Table
+const tbody=document.getElementById('tableBody');
+const maxPace=Math.max(...pacesSec);
+const minPace=Math.min(...pacesSec);
+kmData.forEach((d,i)=>{
+  const tr=document.createElement('tr');
+  const elevColor=d.elev>=15?'#D85A30':d.elev<=-15?'#1D9E75':'#888';
+  const elevIcon=d.elev>=15?'▲':d.elev<=-15?'▼':'→';
+  const barWidth=Math.round(60*(maxPace-pacesSec[i])/(maxPace-minPace)+30);
+  tr.innerHTML=`
+    <td><b>${d.km}</b></td>
+    <td style="color:${elevColor};font-size:12px;">${elevIcon} ${d.elev>0?'+':''}${d.elev}м</td>
+    <td><b style="color:${paceColors[i]}">${d.pace}</b> <span style="display:inline-block;height:5px;width:${barWidth}px;background:${paceColors[i]}33;border-radius:2px;vertical-align:middle;margin-left:4px;"></span></td>
+    <td style="color:#D85A30;">${d.hr}</td>
+    <td style="color:#aaa;font-size:11px;">${d.hrNote}</td>
+  `;
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
